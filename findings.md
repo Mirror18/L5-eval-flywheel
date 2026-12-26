@@ -46,3 +46,13 @@
 - **L2/L3 响应差异**：L2 `/v1/runs` 同步返回 `final_answer/tool_calls/usage`，工具名需按 `server.tool` 组合；L3 触发后需轮询 `/v1/runs/{run_id}`，详情中 `steps[].output_json`（或嵌套 `output`）承载答案/工具/用量，`SUSPENDED` 需立即按失败处理避免死等。
 - **有效权重**：报告中的 `SubScore.weight` 按当前启用评分维度重新归一化，避免 Judge 未配置时总分被 0.2 权重拖低；原始套件权重保留在配置文件中便于审计。
 - **并发收益与顺序保证**：`asyncio.gather` 保持结果顺序，`Semaphore` 限制实测并发；单用例超时使用 `asyncio.wait_for`，超时后取消目标调用并进入重试。
+
+
+---
+
+## 5. P3 实施补充发现
+
+- **工具通过阈值**：工具选择 F1 门槛定为 0.90（除 `tool_mismatch` 外仍可拿到部分连续分），参数正确率门槛 0.80；多余工具调用（如 2 期望+1 多余 → F1=0.8）不判通过。
+- **拒答误判防护**：非拒答场景仅对句首拒答表达（正则锚定）标记 `unexpected_refusal`，避免把“方案无法保证零延迟”这类正文误判为拒答。
+- **引用来源优先级**：答案参考答案行 > `response.citations` > Trace 事件 attrs 中的 citations/sources/references；正文 `[n]` 提取排除参考列表行，防止只有来源列表却被误算为已引用。
+- **Judge 兜底策略**：所有解析/传输失败按 `max_retries`（默认 1）重试后仍失败 → 0.0 分并打 `judge_fallback`，`error_kind` 区分 `parse` 与 `transport`；网关 Key 永不进入指标与理由。

@@ -6,7 +6,7 @@
 
 ## 阶段进展总览
 
-- **当前阶段**：P2 已完成，进入 P3
+- **当前阶段**：P3 已完成，进入 P4
 - **整体状态**：进行中
 - **更新时间**：2026-12-27
 
@@ -39,3 +39,11 @@
 - [x] `runner/executor.py`：`SuiteExecutor` 并发限流、超时重试、异常隔离、有效权重归一化、Trace 读写回调；
 - [x] `tests/test_targets.py`、`tests/test_runner.py` 共 41 项测试全绿；
 - [x] 阶段报告：`docs/phase-reports/P2-目标适配器与异步编排引擎.md`。
+
+
+### P3: 多维评分器矩阵 (Scorer Matrix)
+- [x] `scorers/`：`BaseScorer` + `ToolScorer` + `TaskScorer` + `CitationScorer` + `LLMJudgeScorer`；
+- [x] 参数比对支持 exact/subset/tolerance 与单参数规则覆盖；禁止工具直接置 0；拒答与引用规则完备；
+- [x] Judge 经 L1 网关（temperature=0.0、seed=42），JSON→代码块→内嵌→正则兜底 + 重试 + 降级；
+- [x] `tests/test_scorers.py` 22 项，全量 60 项测试全绿；
+- [x] 阶段报告：`docs/phase-reports/P3-多维评分器矩阵.md`。

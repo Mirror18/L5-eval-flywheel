@@ -12,7 +12,7 @@
 | **P0** | 架构制定与工程初始化 | `ARCHITECTURE.md`, `CONVENTIONS.md`, `pyproject.toml`, `requirements.txt` | 架构与规范冻结，工程环境搭建完毕 | ✅ 已完成 |
 | **P1** | 领域数据模型与配置体系 | `config.py`, `models/` (case/suite/result/report/trace) | 完整 Pydantic 强类型体系，配置及 Schema 校验完备 | ✅ 已完成 |
 | **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ✅ 已完成 |
-| **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ⏳ 待开始 |
+| **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ✅ 已完成 |
 | **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ⏳ 待开始 |
 | **P5** | 报告生成、基线对比与 CI 回归门禁 | `reporter/` (json/md/baseline/gate), `cli.py`, GitHub Actions CI 配置 | CLI 闭环，低于阈值返回非零退出码，阻断 CI | ⏳ 待开始 |
 | **P6** | 工业级用例集、全套文档与综合验收 | `suites/` (≥30用例), `docs/` (Diátaxis全套文档), 综合验收报告 | 达成 `BOUNDARY.md` 6 项验收标准，全流程交付 | ⏳ 待开始 |
@@ -100,22 +100,22 @@
 实现覆盖「工具选择准确率/参数正确率、任务完成率、引用准确率、LLM-as-a-judge」四大核心维度的评分器矩阵。
 
 ### 任务清单
-- [ ] **评分基类 (`eval_flywheel/scorers/base.py`)**：
+- [x] **评分基类 (`eval_flywheel/scorers/base.py`)**：
   - 定义 `BaseScorer`：`async def score(case: EvalCase, response: TargetResponse, trace: TraceTree | None) -> ScoreDetail`。
-- [ ] **工具评分器 (`eval_flywheel/scorers/tool_scorer.py`)**：
+- [x] **工具评分器 (`eval_flywheel/scorers/tool_scorer.py`)**：
   - 工具选择指标：计算期望工具与实际工具的召回率 (Recall)、精确率 (Precision)、F1 值；
   - 严禁工具拦截：命中 `forbidden_tools` 自动扣分并记为违规；
   - 参数正确率：支持三种比对模式——精确相等 (Exact)、子集包含 (Subset)、容差范围 (Tolerance)。
-- [ ] **任务完成与安全评分器 (`eval_flywheel/scorers/task_scorer.py`)**：
+- [x] **任务完成与安全评分器 (`eval_flywheel/scorers/task_scorer.py`)**：
   - 关卡词命中判定：校验 `must_include` 与 `must_not_include`；
   - 应拒答判定：当 `should_refuse=True` 时，评估 Agent 是否按预期进行了安全拦截或拒绝回答。
-- [ ] **引用正误评分器 (`eval_flywheel/scorers/citation_scorer.py`)**：
+- [x] **引用正误评分器 (`eval_flywheel/scorers/citation_scorer.py`)**：
   - 校验答案中的引用标注（如 `[1]`）是否存在对应的检索来源支持，评估虚假引用与悬空引用。
-- [ ] **LLM-as-a-judge 评分器 (`eval_flywheel/scorers/llm_judge.py`)**：
+- [x] **LLM-as-a-judge 评分器 (`eval_flywheel/scorers/llm_judge.py`)**：
   - 经 L1 网关调用评测模型，支持温度置零 (`temperature=0.0`)；
   - 结构化打分 Prompt 模板（输入：用例目标、参考期望、实际回答、评分细则 Rubric）；
   - 强制解析 JSON 格式输出 `{score, reason}`，附带正则提取兜底与重试机制。
-- [ ] 编写测试用例 (`tests/test_scorers.py`)，包含 Mock Judge 测试。
+- [x] 编写测试用例 (`tests/test_scorers.py`)，包含 Mock Judge 测试。
 
 ### 验收标准 (DoD)
 - 四类评分器全部通过极端边界条件单测，评分结果客观、确定性高且无隐式崩溃。
