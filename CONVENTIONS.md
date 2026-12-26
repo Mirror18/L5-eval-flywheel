@@ -51,15 +51,18 @@
   tests/
   ├── conftest.py             # 共享 fixtures (临时目录、Mock Gateway/Agent、配置工厂)
   ├── stubs/                  # 网络测试替身 (MockTransport、离线数据模拟)
+  ├── test_package.py         # 工程脚手架与依赖导入冒烟测试
   ├── test_config.py          # 配置与环境变量解析测试
   ├── test_models.py          # 用例、套件、报告 Pydantic 模型校验测试
   ├── test_trace.py           # Trace 采集与树构建测试
   ├── test_scorers.py         # 工具评分、任务评分、Judge 评分测试
+  ├── test_targets.py         # AgentTarget / WorkflowTarget / MockTarget 适配测试
   ├── test_runner.py          # 异步执行引擎并发与超时测试
   ├── test_analyzer.py        # 失败归因聚类与优化建议测试
   ├── test_reporter.py        # Markdown/JSON 格式化与基线比对测试
   ├── test_gate.py            # 回归门禁判定与退出码控制测试
-  └── test_cli.py             # CLI 命令行参数解析与端到端跑通测试
+  ├── test_cli.py             # CLI 命令行参数解析与端到端跑通测试
+  └── test_standard_suite.py  # 34 条标准套件与参考基线验收测试
   ```
 - **测试替身原则 (Stubs & Mocks)**：
   - 单元测试与基础集成测试**严禁直连外部真实网络或 GPU 服务**；

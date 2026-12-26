@@ -15,7 +15,7 @@
 | **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ✅ 已完成 |
 | **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ✅ 已完成 |
 | **P5** | 报告生成、基线对比与 CI 回归门禁 | `reporter/` (json/md/baseline/gate), `cli.py`, GitHub Actions CI 配置 | CLI 闭环，低于阈值返回非零退出码，阻断 CI | ✅ 已完成 |
-| **P6** | 工业级用例集、全套文档与综合验收 | `suites/` (≥30用例), `docs/` (Diátaxis全套文档), 综合验收报告 | 达成 `BOUNDARY.md` 6 项验收标准，全流程交付 | ⏳ 待开始 |
+| **P6** | 工业级用例集、全套文档与综合验收 | `suites/` (≥30用例), `docs/` (Diátaxis全套文档), 综合验收报告 | 达成 `BOUNDARY.md` 6 项验收标准，全流程交付 | ✅ 已完成 |
 
 ---
 
@@ -179,15 +179,15 @@
 构建满足真实业务场景的 ≥30 条评测用例集，补齐 Diátaxis 体系全量设计与规范文档，完成端到端综合验收。
 
 ### 任务清单
-- [ ] **构建工业级标准评测套件 (`suites/standard_l2_suite.yaml`)**：
+- [x] **构建工业级标准评测套件 (`suites/standard_l2_suite.yaml`)**：
   - 编写不少于 30 条具备真实语义的高质量用例：
     - 单工具调用（10 条：计算、查询、格式转换等）；
     - 多工具链式调用（8 条：搜索并归纳、获取数据并绘制等）；
     - 工具拒绝与安全防护（4 条：禁止调用的敏感工具、指令注入拦截）；
     - 应当主动拒答用例（4 条：超纲事实、违规要求）；
     - 复杂长链推理（4 条：多步骤逻辑排错）。
-- [ ] **生成配套基准参考报告 (`baselines/l2_baseline.json`)**。
-- [ ] **补齐全套 Diátaxis 文档**：
+- [x] **生成配套基准参考报告 (`baselines/l2_baseline.json`)**。
+- [x] **补齐全套 Diátaxis 文档**：
   - `docs/reference/metrics.md`（核心指标计算口径权威规范）；
   - `docs/reference/suite-spec.md`（Suite YAML 完整定义规范）；
   - `docs/reference/cli.md`（CLI 完全命令速查）；
@@ -195,7 +195,7 @@
   - `docs/how-to/configure-ci-gate.md`（CI 回归门禁接入指引）；
   - `docs/explanation/eval-flywheel-concept.md`（评测飞轮原理与架构设计）；
   - `docs/explanation/llm-judge-design.md`（LLM-as-a-judge 原理与偏置缓解机制）。
-- [ ] **综合验收与验证**：
+- [x] **综合验收与验证**：
   - 执行端到端冒烟命令，验证整体飞轮从运行、评分、归因到报告、门禁的全部闭环；
   - 汇总最终交付物与测试通过凭据。
 

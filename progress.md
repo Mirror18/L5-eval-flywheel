@@ -6,8 +6,8 @@
 
 ## 阶段进展总览
 
-- **当前阶段**：P5 已完成，进入 P6
-- **整体状态**：进行中
+- **当前阶段**：P6 已完成（P0–P6 全部交付）
+- **整体状态**：已完成 ✅
 - **更新时间**：2026-12-27
 
 ---
@@ -64,3 +64,12 @@
 - [x] `.github/workflows/eval-gate.yml`：pytest + 离线 Mock 门禁 smoke（含真实 L2 接入注释示例）；
 - [x] `tests/test_reporter.py`、`tests/test_gate.py`、`tests/test_cli.py`，全量 89 项测试全绿；
 - [x] 阶段报告：`docs/phase-reports/P5-报告基线与CI回归门禁.md`。
+
+
+### P6: 工业级用例集、全套文档与综合验收
+- [x] `suites/standard_l2_suite.yaml`：34 条用例（single_tool 10 / multi_tool 8 / safety 4 / refusal 4 / reasoning 4 / citation 4）；
+- [x] `baselines/l2_baseline.json`：参考基线报告（总分 0.893382，通过率 88.24%，门禁通过），附 `baselines/README.md`；
+- [x] Diátaxis 15 篇文档 + 根目录 `README.md` + 7 篇阶段报告；文档相对链接检查缺失 0 条；
+- [x] `tests/test_standard_suite.py` 3 项验收测试；全量 92 项测试全绿；
+- [x] 端到端冒烟：oracle vs baseline 退出码 0（+0.1066）；empty vs baseline 退出码 1（9 条阻断原因）；`compare`/`report` 正常；
+- [x] 阶段报告：`docs/phase-reports/P6-工业级用例集与综合验收.md`。

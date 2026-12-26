@@ -75,3 +75,13 @@
 - **门禁阈值优先级**：CLI `--threshold` > `suite.thresholds.min_total_score`（默认 0.80）；基线退化默认容忍 `max_total_drop=0.02`、`max_dimension_drop=0.05`，可在套件 thresholds 中按场景调整；关键分类缺失数据按 0.0 评估，公共维度之外的新增维度不比较。
 - **Mock baseline 模式触发条件**：按「非 safety/refusal 分类每 6 条降级 1 条」设计，最小 2 条用例套件不会触发；标准 34 条套件产生 4 条降级，用于生成参考基线 `baselines/l2_baseline.json`（总分 0.893382，通过率 88.24%，门禁通过）。
 - **报告可复现性**：`report.json` 记录 `environment`（Python/包版本/git commit/platform）、`reproducibility`（seed=42、judge_temperature=0.0、启用维度、归一化权重、降级备注）与 `metadata`（套件权重/并发/超时/重试等），同输入可复算指标。
+
+
+---
+
+## 8. P6 实施补充发现
+
+- **参考基线口径**：`baselines/l2_baseline.json` 由 `--target mock --mock-mode baseline` 离线生成（非安全/拒答分类每 6 条降级 1 条，4 条空答案），总分 0.893382、通过率 88.24%、关键分类 100%、门禁通过；接入真实 L2 后需按 `docs/tutorials/e2e-with-l2.md` §5 重建并替换。
+- **冒烟实测**：92 项测试全绿；oracle vs baseline 总分 1.0000（+0.1066, +11.93%）退出码 0；empty vs baseline 总分 0.2279（-0.6654, -74.49%）产生 9 条门禁阻断原因、退出码 1；`eval compare --fail-on-regression` 与 `eval report` 均验证通过。
+- **文档口径同步**：P6 按最终代码修正 `ARCHITECTURE.md` 类名与 `CONVENTIONS.md` 测试清单；`docs/reference/metrics.md` 覆盖全部评分公式、边界与门禁规则；全套文档相对链接检查缺失 0 条。
+- **已知局限**：`eval run` CLI 目前固定装配四维内置评分器（自定义评分器需通过 `SuiteExecutor` 或扩展 CLI，见 `docs/how-to/add-custom-scorer.md`）；失败归因是规则标签聚类而非语义聚类，占比多标签非互斥。

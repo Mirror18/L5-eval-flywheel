@@ -64,12 +64,12 @@ eval_flywheel/traces/          eval_flywheel/runner/          eval_flywheel/anal
 
 | 模块路径 | 核心类/公开函数 | 职责说明 | 依赖项 |
 |---|---|---|---|
-| `eval_flywheel/cli.py` | `main()`, `run`, `import_badcase`, `compare` | CLI 命令注册与参数解析（支持 `--suite`, `--target`, `--baseline`, `--report`, `--threshold`） | `click` / `typer`, `runner`, `reporter` |
+| `eval_flywheel/__main__.py` / `cli.py` | `main()`, `run`, `import-badcase`, `compare`, `report` | CLI 命令注册与参数解析（支持 `--suite`, `--target`, `--target-kind`, `--workflow-id`, `--baseline`, `--report`, `--threshold`, `--concurrency`, `--timeout`, `--no-judge`, `--mock-mode`, `--quiet`） | `click`, `runner`, `reporter`, `traces`, `analysis` |
 | `eval_flywheel/config.py` | `EvalConfig`, `load_config()` | 环境变量与 TOML 配置文件加载，校验网关与 Trace 路径 | `pydantic-settings`, 标准库 `os` |
 | `eval_flywheel/models/case.py` | `EvalCase`, `ExpectedToolCall`, `TaskCategory` | 评测用例强类型定义（任务输入、期望工具、参数匹配规则、应拒答标志） | `pydantic` |
-| `eval_flywheel/models/suite.py` | `EvalSuite`, `SuiteConfig`, `Thresholds` | 评测套件定义（用例列表、目标配置、权重配置、门禁阈值要求） | `pydantic` |
-| `eval_flywheel/models/result.py` | `CaseResult`, `ScoreDetail`, `MetricBreakdown` | 单用例评测执行结果（实际输出、各维度得分、耗时、成本、归因标签） | `pydantic` |
-| `eval_flywheel/models/report.py` | `EvalReport`, `SummaryMetrics`, `ComparisonDiff` | 整体评测报告（指标汇总统揽、分项明细、失败用例透视、优化建议） | `pydantic` |
+| `eval_flywheel/models/suite.py` | `EvalSuite`, `TargetConfig`, `ScoringWeights`, `ThresholdConfig` | 评测套件定义（用例列表、目标配置、权重配置、门禁阈值要求） | `pydantic` |
+| `eval_flywheel/models/result.py` | `CaseResult`, `ScoreDetail`, `SubScore`, `ToolCall`, `TokenUsage` | 单用例评测执行结果（实际输出、各维度得分、耗时、成本、归因标签） | `pydantic` |
+| `eval_flywheel/models/report.py` | `EvalReport`, `SummaryMetrics`, `ComparisonDiff`, `FailureCluster`, `OptimizationAdvice`, `GateResult` | 整体评测报告（指标汇总统揽、分项明细、失败用例透视、优化建议、门禁与可复现元数据） | `pydantic` |
 | `eval_flywheel/models/trace.py` | `TraceEvent`, `TraceSpan`, `TraceTree` | JSONL Trace 规范映射与 Span 调用树构建 | `pydantic` |
 | `eval_flywheel/runner/executor.py` | `SuiteExecutor.execute_suite()` | 评测套件异步执行调度，管理并发度、超时控制、进度汇报与评测事件落盘 | `httpx`, `models`, `targets`, `scorers` |
 | `eval_flywheel/runner/targets/base.py` | `BaseTarget`, `TargetResponse` | 被评测目标抽象协议，定义 `invoke(task, trace_id)` 契约 | `abc`, `pydantic` |
@@ -83,10 +83,10 @@ eval_flywheel/traces/          eval_flywheel/runner/          eval_flywheel/anal
 | `eval_flywheel/scorers/llm_judge.py` | `LLMJudgeScorer` | LLM-as-a-judge 评分器，经 L1 模型网关调用指定 judge 模型，结构化输出打分与理由 | `httpx`, `base` |
 | `eval_flywheel/traces/collector.py` | `TraceCollector.load_trace()` | 按 `trace_id` 扫描 `$AICODING_TRACE_DIR`，还原完整调用的 Span 树结构 | `json`, `pathlib` |
 | `eval_flywheel/traces/writer.py` | `TraceWriter.record_eval_event()` | 将评测自身事件写入 Trace 目录，格式符合 `kind="eval"` | `json`, `pathlib` |
-| `eval_flywheel/traces/importer.py` | `BadcaseImporter.extract_cases()` | 从历史运行 Trace 中过滤错误/超时链路，沉淀为标准 YAML 用例文件 | `yaml`, `collector` |
-| `eval_flywheel/analysis/failure_analyzer.py` | `FailureAnalyzer.analyze()` | 针对评测未通过用例进行归类聚合（工具错误、规划偏差、模型拒答失败等） | `models` |
-| `eval_flywheel/analysis/optimizer.py` | `Optimizer.generate_advice()` | 基于聚合故障模式输出结构化改进策略（Prompt调优、工具入参澄清等） | `models` |
-| `eval_flywheel/reporter/formatter_json.py` | `JsonReporter.export()` | 生成规范结构化 JSON 报告（供机器分析与持久化） | `json` |
+| `eval_flywheel/traces/importer.py` | `BadcaseImporter.extract_cases()/export_yaml()` | 从历史运行 Trace 中过滤错误/超时链路，沉淀为标准 YAML 用例文件（追加去重并保留既有元数据） | `yaml`, `collector` |
+| `eval_flywheel/analysis/failure_analyzer.py` | `FailureAnalyzer.analyze()` | 按失败标签聚类失败用例（工具错误、参数错误、拒答失败、引用悬空等 18 类模式 + unclassified 兜底） | `models` |
+| `eval_flywheel/analysis/optimizer.py` | `Optimizer.generate_advice()` | 基于聚合故障模式输出结构化改进策略（按 high/medium/low 排序，工具类建议提取 top 工具名） | `models` |
+| `eval_flywheel/reporter/formatter_json.py` | `JsonReporter.export()` | 生成规范结构化 `report.json`（UTF-8 非转义，支持目录/文件路径） | `json` |
 | `eval_flywheel/reporter/formatter_md.py` | `MarkdownReporter.render()` | 渲染人类友好的 Markdown 评测报告，包含指标卡、雷达分布与失败详情 | 标准库 |
 | `eval_flywheel/reporter/baseline.py` | `BaselineComparator.compare()` | 计算当前评测与基准报告各维度的 Delta 差值及统计学显著性 | `models` |
 | `eval_flywheel/reporter/gate.py` | `RegressionGate.evaluate()` | 依据门禁规则（总分阈值、核心用例退化、关键指标滑坡）判定门禁通过性，决定退出码 | `models` |
