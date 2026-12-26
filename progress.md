@@ -1,0 +1,23 @@
+# L5 评测飞轮 · 任务进度跟踪 (Progress)
+
+> 本文档实时记录 L5 评测飞轮的研发推进状态与里程碑更新。
+
+---
+
+## 阶段进展总览
+
+- **当前阶段**：P0 架构制定与工程初始化
+- **整体状态**：进行中
+- **更新时间**：2026-12-27
+
+---
+
+## 阶段明细记录
+
+### P0: 架构制定与工程初始化
+- [x] 分析 `BOUNDARY.md` 与父仓库 `docs/integration.md`，明确 L5 输入输出与层间契约。
+- [x] 制定并编写 `ARCHITECTURE.md`（系统全景图、单向依赖约束、模块划分、时序流与退出码约定）。
+- [x] 制定并编写 `CONVENTIONS.md`（代码风格、类型标注要求、异步边界、测试替身规范与 DoD 标准）。
+- [x] 制定并编写 `docs/README.md`（Diátaxis 四象限全景导航与规划清单）。
+- [x] 建立 `task_plan.md`（P0–P6 详细实施计划）、`findings.md`（调研发现）与 `progress.md`。
+- [ ] 初始化工程文件 (`pyproject.toml`, `requirements.txt`, `pytest.ini`) 并配置环境。

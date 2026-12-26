@@ -1,0 +1,30 @@
+# L5 评测飞轮 · 调研与技术决策 (Findings)
+
+> 本文档用于记录 L5 评测飞轮研发过程中的技术调研、选型权衡、发现与坑点。
+
+---
+
+## 1. 业务上下文与层间依赖调研
+
+- **被测对象契约**：
+  - L2 Agent 运行时提供 `POST /v1/runs` 接口，支持输入任务参数 `{task, model?, tools_allow?, tools_deny?, max_turns?, trace_id?}`，返回 `{run_id, status, final_answer, tool_calls[], usage, trace_id}`。
+  - L3 工作流引擎提供 `POST /v1/workflows/{id}/runs` 接口。
+  - 评测系统可对 L2/L3 统一下发 `trace_id`（格式 `tr_eval_<16hex>`），打通全链路 Span 调用树。
+- **评测专用 Trace 规范**：
+  - L5 执行评估事件需要追加写入 `$AICODING_TRACE_DIR`（默认 `./traces/`），标记 `layer="L5"`, `kind="eval"`。
+- **LLM Judge 模型路径**：
+  - 根据 `BOUNDARY.md` 与 `docs/integration.md`，Judge 必须走 L1 模型网关 (`AICODING_GATEWAY_URL` + `AICODING_GATEWAY_KEY`)，遵循统一 OpenAI 兼容接口，不直连任何云端或本地后端。
+
+---
+
+## 2. 核心技术选型决策
+
+1. **自研轻量级评测引擎 vs 第三方重型框架**：
+   - 决策：**坚决自研轻量引擎**，拒绝引入 Ragas、DeepEval、TruLens 等三方沉重黑盒框架。
+   - 理由：外部框架大多绑定特定 LangChain/OpenAI SDK 结构，协议封闭，无法无缝对齐我们自研的父仓库 Trace 协议；自研引擎完全透明、依赖极简（仅 `httpx` + `pydantic` + `click`/`typer`），能够精准实现工具参数模糊匹配、拒答判断以及回归门禁。
+2. **LLM-as-a-judge 偏置控制机制**：
+   - 采用标准评分量表 (Rubric)，明确每个区间的扣分/得分基线；
+   - 显式设置零温采样 (`temperature=0.0`) 并传递随机数种子 (`seed=42`)；
+   - 要求输出格式严格为结构化 JSON：`{"score": float, "reason": str}`，并在解析异常时自动使用正则兜底与重试。
+3. **回归门禁的鲁棒设计**：
+   - 门禁判定同时考量绝对阈值与相对 Delta：当综合得分低于基准容忍度，或存在关键用例（标记为 `critical`）失败时，立即给出非零退出码（Exit Code 1），阻断 CI 合并。
