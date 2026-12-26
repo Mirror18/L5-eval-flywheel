@@ -6,7 +6,7 @@
 
 ## 阶段进展总览
 
-- **当前阶段**：P0 架构制定与工程初始化
+- **当前阶段**：P0 已完成，进入 P1
 - **整体状态**：进行中
 - **更新时间**：2026-12-27
 
@@ -20,4 +20,8 @@
 - [x] 制定并编写 `CONVENTIONS.md`（代码风格、类型标注要求、异步边界、测试替身规范与 DoD 标准）。
 - [x] 制定并编写 `docs/README.md`（Diátaxis 四象限全景导航与规划清单）。
 - [x] 建立 `task_plan.md`（P0–P6 详细实施计划）、`findings.md`（调研发现）与 `progress.md`。
-- [ ] 初始化工程文件 (`pyproject.toml`, `requirements.txt`, `pytest.ini`) 并配置环境。
+- [x] 初始化工程文件 (`pyproject.toml`, `requirements.txt`, `pytest.ini`) 并配置环境。
+
+### P0 完成记录 (2026-12-27)
+- 创建 `.venv`（Python 3.12.16）并安装依赖；`pytest` 冒烟 `2 passed`；
+- 阶段报告：`docs/phase-reports/P0-架构与工程初始化.md`。

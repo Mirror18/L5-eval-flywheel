@@ -9,7 +9,7 @@
 
 | 阶段 | 阶段代号与核心主题 | 核心交付物 | 预计成果 | 状态 |
 |---|---|---|---|:---:|
-| **P0** | 架构制定与工程初始化 | `ARCHITECTURE.md`, `CONVENTIONS.md`, `pyproject.toml`, `requirements.txt` | 架构与规范冻结，工程环境搭建完毕 | 🔄 进行中 |
+| **P0** | 架构制定与工程初始化 | `ARCHITECTURE.md`, `CONVENTIONS.md`, `pyproject.toml`, `requirements.txt` | 架构与规范冻结，工程环境搭建完毕 | ✅ 已完成 |
 | **P1** | 领域数据模型与配置体系 | `config.py`, `models/` (case/suite/result/report/trace) | 完整 Pydantic 强类型体系，配置及 Schema 校验完备 | ⏳ 待开始 |
 | **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ⏳ 待开始 |
 | **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ⏳ 待开始 |
@@ -29,8 +29,8 @@
 - [x] 编写 `CONVENTIONS.md`：确立 Python 3.12 规范、异步边界、依赖白名单、测试规则与 DoD。
 - [x] 编写 `docs/README.md`：建立 Diátaxis 四象限文档架构总览与规划索引。
 - [x] 初始化 `task_plan.md`、`findings.md`、`progress.md`。
-- [ ] 初始化工程依赖文件：`pyproject.toml`、`requirements.txt`、`pytest.ini`。
-- [ ] 创建虚拟环境 `.venv` 并安装基础依赖，验证 pytest 可以被正确调度。
+- [x] 初始化工程依赖文件：`pyproject.toml`、`requirements.txt`、`pytest.ini`。
+- [x] 创建虚拟环境 `.venv` 并安装基础依赖，验证 pytest 可以被正确调度。
 
 ### 验收标准 (DoD)
 - `.venv/bin/python -m pytest` 可正常运行；
