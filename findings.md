@@ -28,3 +28,12 @@
    - 要求输出格式严格为结构化 JSON：`{"score": float, "reason": str}`，并在解析异常时自动使用正则兜底与重试。
 3. **回归门禁的鲁棒设计**：
    - 门禁判定同时考量绝对阈值与相对 Delta：当综合得分低于基准容忍度，或存在关键用例（标记为 `critical`）失败时，立即给出非零退出码（Exit Code 1），阻断 CI 合并。
+
+
+---
+
+## 3. 实施阶段补充发现
+
+- **配置优先级实现**：pydantic-settings 中 `init` 参数优先级高于 env；为满足「env > toml > 默认」，在 `_build_config()` 内显式将存在的 `AICODING_*` 环境变量合并覆盖 TOML 字典后再实例化。
+- **Trace 树确定性**：`TraceTree.build()` 固定按 `(ts, span_id)` 排序根与子节点；孤儿 / 自引用 / 环节点降级为根节点，避免解析外部 Trace 时崩溃。
+- **模型严格性**：除 `TraceEvent` 采用 `extra="ignore"` 兼容上游扩展字段外，其余模型 `extra="forbid"`；`EvalSuite` 校验用例 id 唯一与 critical_categories 必须存在对应分类。

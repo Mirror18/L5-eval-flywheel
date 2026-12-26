@@ -10,7 +10,7 @@
 | 阶段 | 阶段代号与核心主题 | 核心交付物 | 预计成果 | 状态 |
 |---|---|---|---|:---:|
 | **P0** | 架构制定与工程初始化 | `ARCHITECTURE.md`, `CONVENTIONS.md`, `pyproject.toml`, `requirements.txt` | 架构与规范冻结，工程环境搭建完毕 | ✅ 已完成 |
-| **P1** | 领域数据模型与配置体系 | `config.py`, `models/` (case/suite/result/report/trace) | 完整 Pydantic 强类型体系，配置及 Schema 校验完备 | ⏳ 待开始 |
+| **P1** | 领域数据模型与配置体系 | `config.py`, `models/` (case/suite/result/report/trace) | 完整 Pydantic 强类型体系，配置及 Schema 校验完备 | ✅ 已完成 |
 | **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ⏳ 待开始 |
 | **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ⏳ 待开始 |
 | **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ⏳ 待开始 |
@@ -44,23 +44,23 @@
 基于 Pydantic v2 构建高内聚、强类型的领域对象模型与配置解析器，确立所有层间数据流转的标准契约。
 
 ### 任务清单
-- [ ] **配置模块 (`eval_flywheel/config.py`)**：
+- [x] **配置模块 (`eval_flywheel/config.py`)**：
   - 支持从环境变量读取 `AICODING_TRACE_DIR`, `AICODING_GATEWAY_URL`, `AICODING_GATEWAY_KEY`, `AICODING_AGENT_URL`, `AICODING_WORKFLOW_URL`；
   - 支持加载本地可选的 `eval_config.toml`；
   - 封装全局单例 `load_config()`，禁止未受控的隐式配置穿透。
-- [ ] **用例模型 (`eval_flywheel/models/case.py`)**：
+- [x] **用例模型 (`eval_flywheel/models/case.py`)**：
   - 定义 `ExpectedToolCall`（工具名、必选参数、参数比对模式）、`ParameterRule`；
   - 定义 `EvalCase`：包括 `id`, `name`, `category`, `task`, `expected_tools`, `forbidden_tools`, `expected_answer`, `should_refuse`, `tags`, `metadata`；
   - 支持从 YAML 字典严格验证与反序列化。
-- [ ] **套件模型 (`eval_flywheel/models/suite.py`)**：
+- [x] **套件模型 (`eval_flywheel/models/suite.py`)**：
   - 定义 `EvalSuite`（套件名称、版本、用例列表、目标配置、各维度权重配比）；
   - 定义 `ThresholdConfig`（总分门禁阈值、关键分类通过率阈值）。
-- [ ] **运行结果与报告模型 (`eval_flywheel/models/result.py`, `report.py`)**：
+- [x] **运行结果与报告模型 (`eval_flywheel/models/result.py`, `report.py`)**：
   - 定义 `SubScore`（单维度得分、判定依据、权重）、`CaseResult`（单用例执行全景数据）；
   - 定义 `EvalReport`、`SummaryMetrics`、`ComparisonDiff`（与基线差值对比）。
-- [ ] **Trace 数据模型 (`eval_flywheel/models/trace.py`)**：
+- [x] **Trace 数据模型 (`eval_flywheel/models/trace.py`)**：
   - 映射全栈 JSONL Trace 规范，支持提取 `span_id`, `parent_id`, `kind`, `latency_ms`, `cost_usd`, `attrs`。
-- [ ] 编写对应单元测试 (`tests/test_config.py`, `tests/test_models.py`)。
+- [x] 编写对应单元测试 (`tests/test_config.py`, `tests/test_models.py`)。
 
 ### 验收标准 (DoD)
 - 所有数据模型通过严格属性与类型检查单测，支持无损 JSON/YAML 互转。
