@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 运行态数据与产物
+data/
+*.db
+*.db-wal
+*.db-shm
+traces/
+*.log
+
+# 环境与密钥
+.env
+.env.*
+*.key
+secrets/
+
+# 构建产物
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
