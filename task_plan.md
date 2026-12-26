@@ -11,7 +11,7 @@
 |---|---|---|---|:---:|
 | **P0** | 架构制定与工程初始化 | `ARCHITECTURE.md`, `CONVENTIONS.md`, `pyproject.toml`, `requirements.txt` | 架构与规范冻结，工程环境搭建完毕 | ✅ 已完成 |
 | **P1** | 领域数据模型与配置体系 | `config.py`, `models/` (case/suite/result/report/trace) | 完整 Pydantic 强类型体系，配置及 Schema 校验完备 | ✅ 已完成 |
-| **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ⏳ 待开始 |
+| **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ✅ 已完成 |
 | **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ⏳ 待开始 |
 | **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ⏳ 待开始 |
 | **P5** | 报告生成、基线对比与 CI 回归门禁 | `reporter/` (json/md/baseline/gate), `cli.py`, GitHub Actions CI 配置 | CLI 闭环，低于阈值返回非零退出码，阻断 CI | ⏳ 待开始 |
@@ -73,21 +73,21 @@
 实现对被评测对象（L2 Agent、L3 工作流以及离线 Mock 桩）的统一抽象，构建高鲁棒性、带并发限流与超时控制的异步执行引擎。
 
 ### 任务清单
-- [ ] **目标抽象基类 (`eval_flywheel/runner/targets/base.py`)**：
+- [x] **目标抽象基类 (`eval_flywheel/runner/targets/base.py`)**：
   - 定义抽象接口 `BaseTarget`：声明 `async def invoke(task: str, trace_id: str) -> TargetResponse`；
   - 统一封装 `TargetResponse`：标准化提取 `final_answer`, `tool_calls`, `usage`, `latency_ms`, `trace_id`, `status`, `raw_response`。
-- [ ] **L2 Agent 目标适配器 (`eval_flywheel/runner/targets/agent.py`)**：
+- [x] **L2 Agent 目标适配器 (`eval_flywheel/runner/targets/agent.py`)**：
   - 调用 `POST /v1/runs`，自动透传 `X-Trace-Id`；
   - 处理轮询或同步响应，容错解析工具调用链与 Token 统计。
-- [ ] **L3 工作流目标适配器 (`eval_flywheel/runner/targets/workflow.py`)**：
+- [x] **L3 工作流目标适配器 (`eval_flywheel/runner/targets/workflow.py`)**：
   - 支持触发工作流实例并获取输出。
-- [ ] **离线模拟目标适配器 (`eval_flywheel/runner/targets/mock.py`)**：
+- [x] **离线模拟目标适配器 (`eval_flywheel/runner/targets/mock.py`)**：
   - 支持可编程的静态响应映射、模拟网络延迟、随机错误注入与空答案桩。
-- [ ] **套件执行引擎 (`eval_flywheel/runner/executor.py`)**：
+- [x] **套件执行引擎 (`eval_flywheel/runner/executor.py`)**：
   - 实现 `SuiteExecutor`：管理 `asyncio.Semaphore` 限制并发，保证单机推理稳定性；
   - 为每个用例分配独立的评测 `trace_id`；
   - 异常安全隔离：单个用例网络失败或超时绝不抛出崩溃异常，安全记为失败用例。
-- [ ] 编写测试用例 (`tests/test_runner.py`)。
+- [x] 编写测试用例 (`tests/test_runner.py`)。
 
 ### 验收标准 (DoD)
 - 并发跑通 Mock 目标下用例集，验证超时截断、重试与异常保护行为生效。

@@ -6,7 +6,7 @@
 
 ## 阶段进展总览
 
-- **当前阶段**：P1 已完成，进入 P2
+- **当前阶段**：P2 已完成，进入 P3
 - **整体状态**：进行中
 - **更新时间**：2026-12-27
 
@@ -32,3 +32,10 @@
 - [x] `models/`：case / suite / result / report / trace 五组强类型模型全部落地；
 - [x] `tests/test_config.py`、`tests/test_models.py` 共 21 项测试全绿；
 - [x] 阶段报告：`docs/phase-reports/P1-领域数据模型与配置体系.md`。
+
+
+### P2: 目标适配器与异步执行编排引擎
+- [x] `runner/targets/`：`BaseTarget` + `AgentTarget` + `WorkflowTarget` + `MockTarget`（含 oracle/empty/baseline 套件模拟）；
+- [x] `runner/executor.py`：`SuiteExecutor` 并发限流、超时重试、异常隔离、有效权重归一化、Trace 读写回调；
+- [x] `tests/test_targets.py`、`tests/test_runner.py` 共 41 项测试全绿；
+- [x] 阶段报告：`docs/phase-reports/P2-目标适配器与异步编排引擎.md`。

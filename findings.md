@@ -37,3 +37,12 @@
 - **配置优先级实现**：pydantic-settings 中 `init` 参数优先级高于 env；为满足「env > toml > 默认」，在 `_build_config()` 内显式将存在的 `AICODING_*` 环境变量合并覆盖 TOML 字典后再实例化。
 - **Trace 树确定性**：`TraceTree.build()` 固定按 `(ts, span_id)` 排序根与子节点；孤儿 / 自引用 / 环节点降级为根节点，避免解析外部 Trace 时崩溃。
 - **模型严格性**：除 `TraceEvent` 采用 `extra="ignore"` 兼容上游扩展字段外，其余模型 `extra="forbid"`；`EvalSuite` 校验用例 id 唯一与 critical_categories 必须存在对应分类。
+
+
+---
+
+## 4. P2 实施补充发现
+
+- **L2/L3 响应差异**：L2 `/v1/runs` 同步返回 `final_answer/tool_calls/usage`，工具名需按 `server.tool` 组合；L3 触发后需轮询 `/v1/runs/{run_id}`，详情中 `steps[].output_json`（或嵌套 `output`）承载答案/工具/用量，`SUSPENDED` 需立即按失败处理避免死等。
+- **有效权重**：报告中的 `SubScore.weight` 按当前启用评分维度重新归一化，避免 Judge 未配置时总分被 0.2 权重拖低；原始套件权重保留在配置文件中便于审计。
+- **并发收益与顺序保证**：`asyncio.gather` 保持结果顺序，`Semaphore` 限制实测并发；单用例超时使用 `asyncio.wait_for`，超时后取消目标调用并进入重试。
