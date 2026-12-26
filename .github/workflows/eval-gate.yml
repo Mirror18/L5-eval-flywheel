@@ -1,0 +1,78 @@
+name: L5 Eval Regression Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: l5-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: L5 单元测试
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Run pytest
+        run: python -m pytest -q
+
+  eval-gate:
+    name: L5 评测回归门禁
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    env:
+      AICODING_TRACE_DIR: ./traces
+      # 真实 L2 Agent 门禁所需配置（在仓库 Secrets/Variables 中设置）
+      AICODING_GATEWAY_URL: ${{ vars.AICODING_GATEWAY_URL || 'http://127.0.0.1:8100/v1' }}
+      AICODING_GATEWAY_KEY: ${{ secrets.AICODING_GATEWAY_KEY }}
+      AICODING_AGENT_URL: ${{ vars.AICODING_AGENT_URL || 'http://127.0.0.1:8200' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Offline self-contained gate smoke
+        # 离线 mock Oracle 跑通门禁链路：总分 1.0 高于基线，退出码 0。
+        # 接入真实 L2 时删除本步骤并启用下方「Real L2 Agent gate」步骤。
+        run: |
+          python -m eval_flywheel run \
+            --suite suites/standard_l2_suite.yaml \
+            --target mock --mock-mode oracle \
+            --baseline baselines/l2_baseline.json \
+            --report reports/gate --quiet
+      # - name: Real L2 Agent gate
+      #   run: |
+      #     python -m eval_flywheel run \
+      #       --suite suites/standard_l2_suite.yaml \
+      #       --target "$AICODING_AGENT_URL" \
+      #       --baseline baselines/l2_baseline.json \
+      #       --report reports/gate --quiet
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l5-eval-report
+          path: reports/gate/
+          if-no-files-found: ignore

@@ -14,7 +14,7 @@
 | **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ✅ 已完成 |
 | **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ✅ 已完成 |
 | **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ✅ 已完成 |
-| **P5** | 报告生成、基线对比与 CI 回归门禁 | `reporter/` (json/md/baseline/gate), `cli.py`, GitHub Actions CI 配置 | CLI 闭环，低于阈值返回非零退出码，阻断 CI | ⏳ 待开始 |
+| **P5** | 报告生成、基线对比与 CI 回归门禁 | `reporter/` (json/md/baseline/gate), `cli.py`, GitHub Actions CI 配置 | CLI 闭环，低于阈值返回非零退出码，阻断 CI | ✅ 已完成 |
 | **P6** | 工业级用例集、全套文档与综合验收 | `suites/` (≥30用例), `docs/` (Diátaxis全套文档), 综合验收报告 | 达成 `BOUNDARY.md` 6 项验收标准，全流程交付 | ⏳ 待开始 |
 
 ---
@@ -152,21 +152,21 @@
 实现标准格式报告渲染、多版本基线对比、自动化门禁判定，并以健壮的 CLI 命令和 CI 工作流交付。
 
 ### 任务清单
-- [ ] **JSON 报告导出器 (`eval_flywheel/reporter/formatter_json.py`)**：
+- [x] **JSON 报告导出器 (`eval_flywheel/reporter/formatter_json.py`)**：
   - 导出全量机器可读的 `report.json`，包含元数据、环境指纹、综合指标与单用例全景记录。
-- [ ] **Markdown 报告排版器 (`eval_flywheel/reporter/formatter_md.py`)**：
+- [x] **Markdown 报告排版器 (`eval_flywheel/reporter/formatter_md.py`)**：
   - 渲染排版优美的 `report.md`：包含指标摘要卡片、分项维度评级、失败用例透视表、优化建议。
-- [ ] **基线比对计算器 (`eval_flywheel/reporter/baseline.py`)**：
+- [x] **基线比对计算器 (`eval_flywheel/reporter/baseline.py`)**：
   - 对比当前运行报告与 Baseline 报告，计算总分与分项指标 Delta 差值（如 `+2.4%` / `-5.1%`）。
-- [ ] **回归门禁判定器 (`eval_flywheel/reporter/gate.py`)**：
+- [x] **回归门禁判定器 (`eval_flywheel/reporter/gate.py`)**：
   - 门禁规则检测：总分不低于阈值、指标无恶性退化、关键分类用例 100% 通过；
   - 给出明确阻断原因，并决定 CLI 退出状态码（0 代表通过，1 代表未达标）。
-- [ ] **CLI 命令行入口 (`eval_flywheel/cli.py`)**：
+- [x] **CLI 命令行入口 (`eval_flywheel/cli.py`)**：
   - 实现 `eval run`、`eval import-badcase`、`eval compare` 命令；
   - 完善终端控制台进度展示与彩色 Summary 打印。
-- [ ] **CI 门禁工作流配置 (`.github/workflows/eval-gate.yml`)**：
+- [x] **CI 门禁工作流配置 (`.github/workflows/eval-gate.yml`)**：
   - 编写 GitHub Actions 自动化门禁工作流样例。
-- [ ] 编写测试用例 (`tests/test_reporter.py`, `tests/test_gate.py`, `tests/test_cli.py`)。
+- [x] 编写测试用例 (`tests/test_reporter.py`, `tests/test_gate.py`, `tests/test_cli.py`)。
 
 ### 验收标准 (DoD)
 - `eval run` 对比基线时，低于阈值返回退出码 1，高于阈值返回退出码 0，且报告文件完整生成。

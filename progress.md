@@ -6,7 +6,7 @@
 
 ## 阶段进展总览
 
-- **当前阶段**：P4 已完成，进入 P5
+- **当前阶段**：P5 已完成，进入 P6
 - **整体状态**：进行中
 - **更新时间**：2026-12-27
 
@@ -56,3 +56,11 @@
 - [x] `analysis/failure_analyzer.py` + `analysis/optimizer.py`：18 类失败模式归因聚类与结构化建议；
 - [x] `tests/test_trace.py`、`tests/test_analyzer.py` 共 71 项测试全绿；
 - [x] 阶段报告：`docs/phase-reports/P4-Trace采集沉淀与失败归因.md`。
+
+
+### P5: 报告生成、基线对比与 CI 回归门禁
+- [x] `reporter/`：`JsonReporter`、`MarkdownReporter`、`BaselineComparator`、`RegressionGate`；
+- [x] `cli.py` + `__main__.py`：`eval run / import-badcase / compare / report` 全命令与 0/1/2 退出码；
+- [x] `.github/workflows/eval-gate.yml`：pytest + 离线 Mock 门禁 smoke（含真实 L2 接入注释示例）；
+- [x] `tests/test_reporter.py`、`tests/test_gate.py`、`tests/test_cli.py`，全量 89 项测试全绿；
+- [x] 阶段报告：`docs/phase-reports/P5-报告基线与CI回归门禁.md`。

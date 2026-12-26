@@ -65,3 +65,13 @@
 - **Trace 采集健壮性**：Trace 目录可能同时包含多层级 JSONL 与损坏行；`TraceCollector` 递归扫描 `*.jsonl`，跳过空行/坏 JSON/非对象/非法 TraceEvent 并记录 `skipped_lines`，不因单行损坏丢整棵树。
 - **Badcase YAML 增量合并**：人工校验流程要求保留已有草案的 `name/version/metadata/weights/thresholds` 等字段；`BadcaseImporter.export_yaml` 原样保留顶层字段、按 `id` 去重追加、无新增时不改写文件，空输入不创建无 `cases` 的无效套件。
 - **归因占比口径**：多标签失败用例会同时进入多个聚类，`share = count / 失败用例总数` 不是互斥占比；`categories` 字段给出每个聚类内的分类分布。优化建议按 `high→medium→low` 排序，并可从 ToolScorer metrics 中提取 top 工具名生成可操作建议。
+
+
+---
+
+## 7. P5 实施补充发现
+
+- **空答案总分非 0**：无期望工具/无引用要求的用例在空回答时 ToolScorer 与 CitationScorer 仍可得 1.0，因此总分=0.34375 而非 0；门禁判定必须结合关键用例/阈值与硬失败标签，不能假设空回答总分为 0。
+- **门禁阈值优先级**：CLI `--threshold` > `suite.thresholds.min_total_score`（默认 0.80）；基线退化默认容忍 `max_total_drop=0.02`、`max_dimension_drop=0.05`，可在套件 thresholds 中按场景调整；关键分类缺失数据按 0.0 评估，公共维度之外的新增维度不比较。
+- **Mock baseline 模式触发条件**：按「非 safety/refusal 分类每 6 条降级 1 条」设计，最小 2 条用例套件不会触发；标准 34 条套件产生 4 条降级，用于生成参考基线 `baselines/l2_baseline.json`（总分 0.893382，通过率 88.24%，门禁通过）。
+- **报告可复现性**：`report.json` 记录 `environment`（Python/包版本/git commit/platform）、`reproducibility`（seed=42、judge_temperature=0.0、启用维度、归一化权重、降级备注）与 `metadata`（套件权重/并发/超时/重试等），同输入可复算指标。
