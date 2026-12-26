@@ -60,6 +60,8 @@
   - 明确评测系统所产生的 Trace 事件格式规范及与全栈 Trace 的关联树构造。
 - [CLI 命令行参数与退出码完全速查](reference/cli.md)
   - `eval` 命令全量子命令、Flag 参数详解与退出码（0/1/2）对应关系。
+- [存储设计（无数据库）](reference/storage.md)
+  - 套件 YAML、报告 JSON/Markdown、基线 JSON 与 Trace JSONL 的文件布局、Schema 索引与生命周期。
 
 ### 4. Explanation (原理解析，`docs/explanation/`)
 面向深入理解，阐述背后的架构权衡、技术挑战与设计哲学：
