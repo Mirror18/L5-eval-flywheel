@@ -13,7 +13,7 @@
 | **P1** | 领域数据模型与配置体系 | `config.py`, `models/` (case/suite/result/report/trace) | 完整 Pydantic 强类型体系，配置及 Schema 校验完备 | ✅ 已完成 |
 | **P2** | 目标适配器与异步执行编排引擎 | `runner/executor.py`, `runner/targets/` (agent/workflow/mock) | 支持异步并发控制与超时防护，支持离线 Mock 与真实 L2 | ✅ 已完成 |
 | **P3** | 多维评分器矩阵 (Scorer Matrix) | `scorers/` (tool/task/citation/llm_judge) | 四维指标自动化打分，支持经 L1 网关调用 Judge 评分 | ✅ 已完成 |
-| **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ⏳ 待开始 |
+| **P4** | Trace 采集、沉淀与失败归因分析 | `traces/` (collector/importer/writer), `analysis/` (analyzer/optimizer) | 历史 Badcase 自动沉淀为用例，失败聚类与优化建议输出 | ✅ 已完成 |
 | **P5** | 报告生成、基线对比与 CI 回归门禁 | `reporter/` (json/md/baseline/gate), `cli.py`, GitHub Actions CI 配置 | CLI 闭环，低于阈值返回非零退出码，阻断 CI | ⏳ 待开始 |
 | **P6** | 工业级用例集、全套文档与综合验收 | `suites/` (≥30用例), `docs/` (Diátaxis全套文档), 综合验收报告 | 达成 `BOUNDARY.md` 6 项验收标准，全流程交付 | ⏳ 待开始 |
 
@@ -128,18 +128,18 @@
 打通全链路 Trace 数据交换通道：将历史 Trace 自动转化为回归用例，将评测事件落盘，并对失败用例进行智能归因与建议生成。
 
 ### 任务清单
-- [ ] **Trace 采集器 (`eval_flywheel/traces/collector.py`)**：
+- [x] **Trace 采集器 (`eval_flywheel/traces/collector.py`)**：
   - 扫描 `$AICODING_TRACE_DIR` 下的 JSONL 文件，按 `trace_id` 过滤并组合出父子 Span 树。
-- [ ] **评测事件记录器 (`eval_flywheel/traces/writer.py`)**：
+- [x] **评测事件记录器 (`eval_flywheel/traces/writer.py`)**：
   - 将单次评测运行事件追加写入 Trace 目录，格式符合 `layer="L5"`, `kind="eval"`。
-- [ ] **Badcase 沉淀挖掘器 (`eval_flywheel/traces/importer.py`)**：
+- [x] **Badcase 沉淀挖掘器 (`eval_flywheel/traces/importer.py`)**：
   - 从 Trace 目录中筛选故障链路（`status!="ok"` 或 `error!=null`）；
   - 自动抽取用户 Prompt 与上下文，生成标准评测用例 YAML 草案，供人工校验后并入用例库。
-- [ ] **失败归因分析器 (`eval_flywheel/analysis/failure_analyzer.py`)**：
+- [x] **失败归因分析器 (`eval_flywheel/analysis/failure_analyzer.py`)**：
   - 多维度聚合失败模式：工具入参错误、未命中期望工具、超时无响应、模型胡言乱语、安全误判。
-- [ ] **优化建议生成器 (`eval_flywheel/analysis/optimizer.py`)**：
+- [x] **优化建议生成器 (`eval_flywheel/analysis/optimizer.py`)**：
   - 依据聚集度最高的失败模式，生成清晰的人类可读优化策略（如：“建议优化 search_docs 工具的入参描述”）。
-- [ ] 编写测试用例 (`tests/test_trace.py`, `tests/test_analyzer.py`)。
+- [x] 编写测试用例 (`tests/test_trace.py`, `tests/test_analyzer.py`)。
 
 ### 验收标准 (DoD)
 - 能够准确从包含错误事件的 Trace 中提取 Badcase 用例，且能输出聚类归因统计与建议。

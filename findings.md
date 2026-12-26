@@ -56,3 +56,12 @@
 - **拒答误判防护**：非拒答场景仅对句首拒答表达（正则锚定）标记 `unexpected_refusal`，避免把“方案无法保证零延迟”这类正文误判为拒答。
 - **引用来源优先级**：答案参考答案行 > `response.citations` > Trace 事件 attrs 中的 citations/sources/references；正文 `[n]` 提取排除参考列表行，防止只有来源列表却被误算为已引用。
 - **Judge 兜底策略**：所有解析/传输失败按 `max_retries`（默认 1）重试后仍失败 → 0.0 分并打 `judge_fallback`，`error_kind` 区分 `parse` 与 `transport`；网关 Key 永不进入指标与理由。
+
+
+---
+
+## 6. P4 实施补充发现
+
+- **Trace 采集健壮性**：Trace 目录可能同时包含多层级 JSONL 与损坏行；`TraceCollector` 递归扫描 `*.jsonl`，跳过空行/坏 JSON/非对象/非法 TraceEvent 并记录 `skipped_lines`，不因单行损坏丢整棵树。
+- **Badcase YAML 增量合并**：人工校验流程要求保留已有草案的 `name/version/metadata/weights/thresholds` 等字段；`BadcaseImporter.export_yaml` 原样保留顶层字段、按 `id` 去重追加、无新增时不改写文件，空输入不创建无 `cases` 的无效套件。
+- **归因占比口径**：多标签失败用例会同时进入多个聚类，`share = count / 失败用例总数` 不是互斥占比；`categories` 字段给出每个聚类内的分类分布。优化建议按 `high→medium→low` 排序，并可从 ToolScorer metrics 中提取 top 工具名生成可操作建议。

@@ -6,7 +6,7 @@
 
 ## 阶段进展总览
 
-- **当前阶段**：P3 已完成，进入 P4
+- **当前阶段**：P4 已完成，进入 P5
 - **整体状态**：进行中
 - **更新时间**：2026-12-27
 
@@ -47,3 +47,12 @@
 - [x] Judge 经 L1 网关（temperature=0.0、seed=42），JSON→代码块→内嵌→正则兜底 + 重试 + 降级；
 - [x] `tests/test_scorers.py` 22 项，全量 60 项测试全绿；
 - [x] 阶段报告：`docs/phase-reports/P3-多维评分器矩阵.md`。
+
+
+### P4: Trace 采集、沉淀与失败归因分析
+- [x] `traces/collector.py`：JSONL 扫描、坏行跳过、按 trace_id 分组建树；
+- [x] `traces/writer.py`：`layer=L5, kind=eval` 事件追加写入 `trace.jsonl`；
+- [x] `traces/importer.py`：故障链路提取 EvalCase 草案、YAML 新建/追加去重并保留既有元数据；
+- [x] `analysis/failure_analyzer.py` + `analysis/optimizer.py`：18 类失败模式归因聚类与结构化建议；
+- [x] `tests/test_trace.py`、`tests/test_analyzer.py` 共 71 项测试全绿；
+- [x] 阶段报告：`docs/phase-reports/P4-Trace采集沉淀与失败归因.md`。
