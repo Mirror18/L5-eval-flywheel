@@ -15,6 +15,7 @@ data/
 *.db-shm
 traces/
 reports/
+baselines/current_baseline.json
 *.log
 
 # 环境与密钥
