@@ -647,7 +647,7 @@ def compare_cmd(
     "--baseline",
     "baseline_path",
     default=Path("./baselines/current_baseline.json"),
-    type=click.Path(file_okay=False, path_type=Path),
+    type=click.Path(dir_okay=False, path_type=Path),
     show_default=True,
     help="当前基线 report.json 路径",
 )
