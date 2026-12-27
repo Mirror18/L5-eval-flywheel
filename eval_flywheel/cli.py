@@ -633,6 +633,33 @@ def compare_cmd(
         _abort(_format_exception(exc))
 
 
+@main.command("serve")
+@click.option("--host", default="127.0.0.1", show_default=True, help="监听地址")
+@click.option("--port", default=8500, type=int, show_default=True, help="监听端口")
+@click.option(
+    "--reports-dir",
+    default=Path("./reports"),
+    type=click.Path(file_okay=False, path_type=Path),
+    show_default=True,
+    help="评测报告根目录（每个子目录含 report.json，latest 为最新）",
+)
+@click.option(
+    "--baseline",
+    "baseline_path",
+    default=Path("./baselines/current_baseline.json"),
+    type=click.Path(file_okay=False, path_type=Path),
+    show_default=True,
+    help="当前基线 report.json 路径",
+)
+def serve_cmd(host: str, port: int, reports_dir: Path, baseline_path: Path) -> None:
+    """启动轻量 HTTP 报表服务（:8500），供管理后台拉取报告与基线 Diff。"""
+    from eval_flywheel.serve import serve_reports
+
+    serve_reports(
+        host=host, port=port, reports_dir=reports_dir, baseline_path=baseline_path
+    )
+
+
 @main.command("report")
 @click.option(
     "--input",

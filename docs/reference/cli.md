@@ -135,3 +135,28 @@ python -m eval_flywheel <command> [options]
   JSON 结构见 `docs/reference/report-schema.md`；
 - 无 Key 运行不会失败：Judge 自动禁用并重新归一化权重，在报告 notes 中留痕；
 - 需要真实 L2/L3 时确保目标 `/healthz` 返回 200；不经 L1 无法调用 Judge。
+
+---
+
+## 8. `eval serve`（轻量 HTTP 报表服务，默认 :8500）
+
+用标准库 `ThreadingHTTPServer` 暴露评测报告与基线接口，不引入 FastAPI 依赖，供根目录管理后台「L5 评测飞轮看板」拉取。
+
+| 选项 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `--host` | str | `127.0.0.1` | 监听地址 |
+| `--port` | int | `8500` | 监听端口 |
+| `--reports-dir DIR` | 目录 | `./reports` | 报告根目录（子目录含 `report.json`，`latest` 为最新） |
+| `--baseline PATH` | 文件 | `./baselines/current_baseline.json` | 当前固化基线路径 |
+
+HTTP 端点（全部返回 JSON，允许跨域）：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/healthz` | `{"status":"ok","layer":"L5"}` |
+| `GET` | `/reports` | 扫描报告目录并返回摘要列表（`total_score` / `pass_rate` / `gate_passed` 等） |
+| `GET` | `/reports/latest` | 最新 `report.json` 全文（`reports/latest/report.json` 优先，否则按 mtime） |
+| `GET` | `/reports/{name}` | 指定目录报告全文；不存在 404 `report_not_found` |
+| `GET` | `/baseline` | 当前基线报告；未固化时 `{"baseline": null, "available": [...]}` |
+| `GET` | `/baseline/diff?current=latest` | 当前报告相对基线的 `ComparisonDiff`；任一端缺失 404 `diff_unavailable` |
+| `POST` | `/baseline/promote` | 请求体可选 `{"report": "latest"|名称}`，把该报告复制为当前基线并返回摘要 |
