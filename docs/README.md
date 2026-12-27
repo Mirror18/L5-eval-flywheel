@@ -74,6 +74,8 @@
   - 讲解在面对大模型天然随机性时，如何通过固定种子、零温控制、确定性上下文切片获得高度可信的评分。
 - [根因归因与自动化优化建议生成算法](explanation/failure-attribution.md)
   - 介绍失败用例的多维度归因聚类算法及规则驱动的优化建议生成机制。
+- [测试设计与测试目录架构](explanation/testing-architecture.md)
+  - 测试分层、离线确定性策略、目录架构、MockTarget/httpx 替身与扩展规范。
 
 ---
 
