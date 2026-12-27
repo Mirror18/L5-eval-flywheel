@@ -13,7 +13,7 @@ agent_url = "http://127.0.0.1:8200"
 workflow_url = "http://127.0.0.1:8300"
 
 # Judge 与执行默认参数
-judge_model = "qwen2.5-72b-instruct"
+judge_model = "qwen3-0.6b"
 judge_temperature = 0.0
 judge_seed = 42
 timeout_s = 30.0

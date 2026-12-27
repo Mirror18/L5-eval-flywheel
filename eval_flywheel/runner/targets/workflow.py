@@ -122,7 +122,16 @@ class WorkflowTarget(BaseTarget):
         effective_trace_id = str(trigger.get("trace_id") or trace_id)
 
         detail: dict[str, Any] = dict(trigger)
-        status_raw = str(trigger.get("status", "")).strip().lower()
+        run_block = detail.get("run") if isinstance(detail.get("run"), dict) else detail
+        status_raw = str(run_block.get("status", "")).strip().lower()
+        if status_raw in TERMINAL_STATUSES and "steps" not in detail:
+            # L3 触发接口只返回摘要（run_id / status / trace_id），即使已到终态
+            # 也需要拉一次详情拿 steps / output_json，否则答案与工具调用会为空。
+            detail = await self._request_json(
+                "GET", f"{self._api_base}/runs/{run_id_str}", trace_id=effective_trace_id
+            )
+            run_block = detail.get("run") if isinstance(detail.get("run"), dict) else detail
+            status_raw = str(run_block.get("status", "")).strip().lower()
         polls = 0
         while status_raw not in TERMINAL_STATUSES and polls < self._max_polls:
             if status_raw in SUSPENDED_STATUSES:

@@ -73,3 +73,5 @@
 - [x] `tests/test_standard_suite.py` 3 项验收测试；全量 92 项测试全绿；
 - [x] 端到端冒烟：oracle vs baseline 退出码 0（+0.1066）；empty vs baseline 退出码 1（9 条阻断原因）；`compare`/`report` 正常；
 - [x] 阶段报告：`docs/phase-reports/P6-工业级用例集与综合验收.md`。
+
+- 联调修复：WorkflowTarget 在 L3 触发即终态时补拉运行详情；默认 judge 模型改 `qwen3-0.6b`；L5→L3→L2 联调通过（93 passed）。

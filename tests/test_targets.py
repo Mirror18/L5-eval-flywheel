@@ -257,6 +257,63 @@ async def test_workflow_target_triggers_and_polls_steps() -> None:
     await client.aclose()
 
 
+async def test_workflow_target_fetches_detail_when_trigger_already_terminal() -> None:
+    """L3 触发接口同步返回终态但只有摘要时，仍需 GET 详情拿 steps/output_json。"""
+    seen: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, str(request.url)))
+        if request.method == "POST":
+            return httpx.Response(
+                200,
+                json={
+                    "run_id": "run_sync_1",
+                    "workflow_id": "wf_sync",
+                    "status": "COMPLETED",
+                    "trace_id": "tr_eval_wf",
+                    "current_step": None,
+                },
+            )
+        if str(request.url).endswith("/v1/runs/run_sync_1"):
+            return httpx.Response(
+                200,
+                json={
+                    "run": {
+                        "run_id": "run_sync_1",
+                        "status": "COMPLETED",
+                        "trace_id": "tr_eval_wf",
+                    },
+                    "steps": [
+                        {
+                            "step_id": "agent_answer",
+                            "step_type": "agent",
+                            "status": "COMPLETED",
+                            "output_json": {
+                                "final_answer": "4736",
+                                "tool_calls": [
+                                    {"server": "calc", "tool": "multiply",
+                                     "arguments": {"a": 128, "b": 37}, "result": "4736"}
+                                ],
+                            },
+                        }
+                    ],
+                },
+            )
+        return httpx.Response(404)
+
+    client = _client(handler)
+    target = WorkflowTarget("http://wf.local:8300", "wf_sync", client=client, poll_interval_s=0)
+    response = await target.invoke("计算 128 乘以 37", "tr_eval_wf")
+    assert seen == [
+        ("POST", "http://wf.local:8300/v1/workflows/wf_sync/runs"),
+        ("GET", "http://wf.local:8300/v1/runs/run_sync_1"),
+    ]
+    assert response.final_answer == "4736"
+    assert [call.name for call in response.tool_calls] == ["calc.multiply"]
+    await target.aclose()
+    await client.aclose()
+
+
 async def test_workflow_target_suspended_failed_and_limits() -> None:
     def suspended(request: httpx.Request) -> httpx.Response:
         if request.method == "POST":

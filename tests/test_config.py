@@ -21,7 +21,7 @@ def test_defaults_and_judge_availability() -> None:
     assert config.agent_url == "http://127.0.0.1:8200"
     assert config.workflow_url == "http://127.0.0.1:8300"
     assert config.gateway_key == ""
-    assert config.judge_model == "qwen2.5-72b-instruct"
+    assert config.judge_model == "qwen3-0.6b"
     assert config.judge_temperature == 0.0
     assert config.judge_seed == 42
     assert config.concurrency == 3

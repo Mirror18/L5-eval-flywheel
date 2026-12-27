@@ -42,7 +42,7 @@ class EvalConfig(BaseSettings):
     gateway_key: str = Field(default="")
     agent_url: str = Field(default="http://127.0.0.1:8200")
     workflow_url: str = Field(default="http://127.0.0.1:8300")
-    judge_model: str = Field(default="qwen2.5-72b-instruct", min_length=1)
+    judge_model: str = Field(default="qwen3-0.6b", min_length=1)
     judge_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     judge_seed: int = Field(default=42)
     timeout_s: float = Field(default=30.0, gt=0.0)

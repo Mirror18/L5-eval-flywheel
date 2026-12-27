@@ -189,7 +189,7 @@ eval run \
   "layer": "L5",
   "kind": "eval",
   "name": "case_evaluate",
-  "model": "qwen2.5-72b-instruct",
+  "model": "qwen3-0.6b",
   "input_tokens": 520,
   "output_tokens": 85,
   "cost_usd": 0.0012,
@@ -200,7 +200,7 @@ eval run \
     "case_id": "case_tool_quote_001",
     "score": 0.95,
     "passed": true,
-    "judge_model": "qwen2.5-72b-instruct"
+    "judge_model": "qwen3-0.6b"
   }
 }
 ```

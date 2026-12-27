@@ -31,7 +31,7 @@ python -m eval_flywheel <command> [options]
 | `AICODING_GATEWAY_KEY` / `gateway_key` | 空 | L1 Bearer Key；为空时 LLM Judge 自动禁用 |
 | `AICODING_AGENT_URL` / `agent_url` | `http://127.0.0.1:8200` | L2 Agent 运行时默认地址 |
 | `AICODING_WORKFLOW_URL` / `workflow_url` | `http://127.0.0.1:8300` | L3 工作流引擎默认地址 |
-| `AICODING_JUDGE_MODEL` / `judge_model` | `qwen2.5-72b-instruct` | Judge 模型名 |
+| `AICODING_JUDGE_MODEL` / `judge_model` | `qwen3-0.6b` | Judge 模型名 |
 | `AICODING_JUDGE_TEMPERATURE` / `judge_temperature` | `0.0` | Judge 温度，范围 `[0, 2]` |
 | `AICODING_JUDGE_SEED` / `judge_seed` | `42` | Judge 随机种子 |
 | `AICODING_TIMEOUT_S` / `timeout_s` | `30.0` | 单用例默认超时秒数（`> 0`） |

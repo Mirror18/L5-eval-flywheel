@@ -88,7 +88,7 @@
     "passed": true,
     "dimensions": {"tool": 1.0, "task": 1.0, "citation": 1.0},
     "failure_tags": [],
-    "judge_model": "qwen2.5-72b-instruct"
+    "judge_model": "qwen3-0.6b"
   }
 }
 ```
