@@ -14,7 +14,7 @@ from eval_flywheel.config import reset_config_cache
 from eval_flywheel.models import EvalSuite, TaskCategory
 from eval_flywheel.reporter import BaselineComparator
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SUITE_PATH = REPO_ROOT / "suites" / "standard_l2_suite.yaml"
 BASELINE_PATH = REPO_ROOT / "baselines" / "l2_baseline.json"
 
