@@ -236,8 +236,29 @@ def make_handler(service: ReportHTTPService) -> type[BaseHTTPRequestHandler]:
             self._cors()
             self.end_headers()
 
+        _metrics_requests = 0
+
+        def _send_prometheus(self) -> None:
+            type(self)._metrics_requests += 1
+            body = (
+                "# HELP aicoding_l5_up L5 report service up\n"
+                "# TYPE aicoding_l5_up gauge\n"
+                "aicoding_l5_up 1\n"
+                "# HELP aicoding_l5_requests_total L5 HTTP GET requests\n"
+                "# TYPE aicoding_l5_requests_total counter\n"
+                f"aicoding_l5_requests_total {type(self)._metrics_requests}\n"
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
+            if parsed.path == "/metrics":
+                self._send_prometheus()
+                return
             status, payload = service.handle_get(parsed.path, parse_qs(parsed.query))
             self._send(status, payload)
 

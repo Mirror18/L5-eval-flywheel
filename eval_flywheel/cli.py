@@ -191,22 +191,21 @@ def _write_reports(report: EvalReport, report_dir: Path) -> dict[str, Path]:
     failed_path.write_text(
         json.dumps(failed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    import os
-    if os.environ.get("AICODING_STORAGE_BACKEND", "local").lower() == "service":
-        try:
-            import sys
-            from pathlib import Path as _Path
-            _root = str(_Path(__file__).resolve().parents[3])
-            if _root not in sys.path: sys.path.insert(0, _root)
-            from platform_bridge.storage_client import store_bytes
+    try:
+        import sys
+        from pathlib import Path as _Path
+        _root = str(_Path(__file__).resolve().parents[3])
+        if _root not in sys.path: sys.path.insert(0, _root)
+        from platform_bridge.storage_client import enabled as storage_enabled, store_bytes
+        if storage_enabled():
             prefix = f"default/eval/{report_dir.name}"
             store_bytes(f"{prefix}/report.json", json_path.read_bytes(), "application/json")
             store_bytes(f"{prefix}/report.md", md_path.read_bytes(), "text/markdown")
             store_bytes(f"{prefix}/failed_cases.json", failed_path.read_bytes(), "application/json")
-        except Exception as exc:  # noqa: BLE001
-            import logging
-            logging.getLogger(__name__).warning(
-                "event=degrade component=storage reason=upload_failed fallback=local error=%s", exc)
+    except Exception as exc:  # noqa: BLE001
+        import logging
+        logging.getLogger(__name__).warning(
+            "event=degrade component=storage reason=upload_failed fallback=local error=%s", exc)
     return {"json": json_path, "markdown": md_path, "failed_cases": failed_path}
 
 

@@ -91,6 +91,35 @@ def _load_toml(path: Path) -> dict[str, object]:
     return data
 
 
+def _nacos_values() -> dict[str, object]:
+    """从 Nacos l5.yaml 读取已接入字段（未配置 Nacos 返回空字典）。"""
+    if not os.environ.get("AICODING_NACOS_SERVER", "").strip():
+        return {}
+    import sys
+    from pathlib import Path as _Path
+
+    _root = str(_Path(__file__).resolve().parents[2])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+    from platform_bridge import nacos_config
+
+    flat = nacos_config.load("l5-eval")
+    mapping = {
+        "gateway_url": "aicoding.gateway-url",
+        "gateway_key": "aicoding.gateway-key",
+        "agent_url": "aicoding.agent-url",
+        "workflow_url": "aicoding.workflow-url",
+        "concurrency": "aicoding.eval.max-concurrency",
+        "timeout_s": "aicoding.eval.eval-timeout-seconds",
+    }
+    out: dict[str, object] = {}
+    for field, nkey in mapping.items():
+        val = flat.get(nkey)
+        if val is not None and val != "":
+            out[field] = val
+    return out
+
+
 def _build_config(config_path: Path | None) -> EvalConfig:
     """按「环境变量 > TOML > 默认值」构造配置对象。"""
     toml_data: dict[str, object] = {}
@@ -104,6 +133,8 @@ def _build_config(config_path: Path | None) -> EvalConfig:
             toml_data = _load_toml(default_path)
 
     merged: dict[str, object] = dict(toml_data)
+    # 优先级：环境变量 > Nacos l5.yaml > TOML > 默认值
+    merged.update(_nacos_values())
     for field_name in EvalConfig.model_fields:
         env_name = f"{ENV_PREFIX}{field_name.upper()}"
         if env_name in os.environ:
