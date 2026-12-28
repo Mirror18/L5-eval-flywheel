@@ -15,6 +15,13 @@ from eval_flywheel.models.trace import TraceTree
 from eval_flywheel.runner.targets.base import TargetResponse, parse_usage
 from eval_flywheel.scorers.base import BaseScorer
 
+def _unwrap_payload(data):
+    """兼容统一包络与旧版原生响应（独立进程/部署场景无需额外 PYTHONPATH）。"""
+    if isinstance(data, dict) and {"code", "message", "data", "trace_id"}.issubset(data.keys()):
+        return data["data"]
+    return data
+
+
 CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 JSON_OBJECT_RE = re.compile(r"\{[^{}]*\}")
 SCORE_RE = re.compile(r'["\']?score["\']?\s*[:=]\s*([+-]?\d+(?:\.\d+)?)', re.IGNORECASE)
@@ -176,7 +183,7 @@ class LLMJudgeScorer(BaseScorer):
             body = http_response.text[:200] if http_response.text else ""
             raise RuntimeError(f"Judge 网关返回 HTTP {http_response.status_code}: {body}")
         try:
-            data = http_response.json()
+            data = _unwrap_payload(http_response.json())
         except ValueError as exc:
             raise RuntimeError(f"Judge 网关响应不是合法 JSON: {exc}") from exc
         if not isinstance(data, dict):

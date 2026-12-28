@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+
+def _unwrap_payload(data):
+    """兼容统一包络与旧版原生响应（独立进程/部署场景无需额外 PYTHONPATH）。"""
+    if isinstance(data, dict) and {"code", "message", "data", "trace_id"}.issubset(data.keys()):
+        return data["data"]
+    return data
+
 import asyncio
 import time
 from typing import Any
@@ -97,7 +104,7 @@ class WorkflowTarget(BaseTarget):
             body = response.text[:200] if response.text else ""
             raise TargetError(f"{method} {url} 返回 HTTP {response.status_code}: {body}")
         try:
-            data = response.json()
+            data = _unwrap_payload(response.json())
         except ValueError as exc:
             raise TargetError(f"{method} {url} 响应不是合法 JSON: {exc}") from exc
         if not isinstance(data, dict):

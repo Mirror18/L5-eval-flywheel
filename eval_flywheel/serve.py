@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -207,10 +208,25 @@ def make_handler(service: ReportHTTPService) -> type[BaseHTTPRequestHandler]:
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 
         def _send(self, status: int, payload: dict[str, Any]) -> None:
-            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            trace_id = "tr_" + uuid.uuid4().hex[:16]
+            # 独立运行兼容包络视图；微服务模式由 api-gateway 统一归一（此处不再依赖 platform_bridge.envelope）
+            if status >= 400:
+                err = payload.get("error", {}) if isinstance(payload, dict) else {}
+                code = str(err.get("code") or "not_found").upper()
+                wrapped = {
+                    "code": 40400 if status == 404 else status * 100,
+                    "message": err.get("message") or "服务错误",
+                    "error": {"type": "not_found" if status == 404 else "internal_error", "code": code, "details": []},
+                    "data": None,
+                    "trace_id": trace_id,
+                }
+            else:
+                wrapped = {"code": 0, "message": "ok", "data": payload, "trace_id": trace_id}
+            raw = json.dumps(wrapped, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
+            self.send_header("X-Trace-Id", trace_id)
             self._cors()
             self.end_headers()
             self.wfile.write(raw)

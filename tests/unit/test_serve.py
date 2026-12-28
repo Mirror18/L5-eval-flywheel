@@ -64,19 +64,19 @@ def test_report_http_service_endpoints(tmp_path: Path):
     base = f"http://127.0.0.1:{port}"
     try:
         with httpx.Client(base_url=base, timeout=5.0) as client:
-            assert client.get("/healthz").json()["status"] == "ok"
-            reports = client.get("/reports").json()["reports"]
+            assert client.get("/healthz").json()["data"]["status"] == "ok"
+            reports = client.get("/reports").json()["data"]["reports"]
             assert reports[0]["name"] == "latest"
-            latest = client.get("/reports/latest").json()
+            latest = client.get("/reports/latest").json()["data"]
             assert latest["summary"]["total_score"] == 0.9
             assert client.get("/reports/missing").status_code == 404
             assert client.get("/baseline/diff").status_code == 404
 
             promoted = client.post("/baseline/promote", json={"report": "latest"})
-            assert promoted.status_code == 200 and promoted.json()["total_score"] == 0.9
-            baseline = client.get("/baseline").json()
+            assert promoted.status_code == 200 and promoted.json()["data"]["total_score"] == 0.9
+            baseline = client.get("/baseline").json()["data"]
             assert baseline["baseline"]["suite_name"] == "standard-l2-suite"
-            diff = client.get("/baseline/diff?current=latest").json()
+            diff = client.get("/baseline/diff?current=latest").json()["data"]
             assert diff["diff"]["delta"] == 0.0
             bad = client.get("/reports/../secret")
             assert bad.status_code == 404

@@ -2,6 +2,10 @@
 
 > 架构约定见 `ARCHITECTURE.md`；最小边界见 `BOUNDARY.md`；层间契约见父仓库 `docs/integration.md`。
 
+> **平台边界（2026-12-28）**：本规范仅约束本层原生契约与实现；外部统一入口、平台鉴权与入参/出参规范化由
+> `api-gateway` 承担，内部地址与配置由 Nacos 下发。本层可整体替换为 GitHub 同类项目，替换约束见
+> [`docs/layer-replacement-guide.md`](../docs/layer-replacement-guide.md)。
+
 ---
 
 ## 1. 代码规范
