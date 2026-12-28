@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -197,22 +198,26 @@ def make_handler(service: ReportHTTPService) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "aicoding-l5/0.1"
 
+        def _cors(self) -> None:
+            # 微服务模式（AICODING_CORS_STANDALONE=false）下 CORS 收口到 api-gateway
+            if os.environ.get("AICODING_CORS_STANDALONE", "true").lower() == "false":
+                return
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Headers", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
         def _send(self, status: int, payload: dict[str, Any]) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "*")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self._cors()
             self.end_headers()
             self.wfile.write(raw)
 
         def do_OPTIONS(self) -> None:  # noqa: N802
             self.send_response(204)
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "*")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self._cors()
             self.end_headers()
 
         def do_GET(self) -> None:  # noqa: N802
@@ -246,6 +251,12 @@ def serve_reports(
     baseline_path: str | Path = "./baselines/current_baseline.json",
 ) -> None:
     """启动轻量报表 HTTP 服务（阻塞）。"""
+    import sys
+    from pathlib import Path as _Path
+    _root = str(_Path(__file__).resolve().parents[2])
+    if _root not in sys.path: sys.path.insert(0, _root)
+    from platform_bridge.log_config import configure_logging
+    configure_logging("L5", "l5-eval")
     service = ReportHTTPService(Path(reports_dir), Path(baseline_path))
     server = ThreadingHTTPServer((host, port), make_handler(service))
     print(f"[INFO] L5 eval report service on http://{host}:{port} (reports={reports_dir})")
