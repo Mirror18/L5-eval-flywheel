@@ -1,7 +1,7 @@
 # L5 评测飞轮 · 存储设计（无数据库）
 
 > 事实清单；L5 **不使用任何数据库**（无 SQLite / PostgreSQL / 向量库），所有输入与产物均为本地文件。
-> 审查日期：2026-12-27。实现见 `eval_flywheel/cli.py`、`eval_flywheel/reporter/`、`eval_flywheel/traces/`。
+> 审查日期：2026-12-29。实现见 `eval_flywheel/cli.py`、`eval_flywheel/reporter/`、`eval_flywheel/traces/`。
 
 ## 1. 为什么无数据库
 
@@ -47,5 +47,5 @@
 ## 5. 与数据库设计审计的关系
 
 L0 与 L5 均属「无需 DB」层：L0 的状态在显存与进程内存、Trace JSONL 落盘；
-L5 的状态在 YAML/JSON/JSONL 文件。L1–L4 的 SQLite/PostgreSQL 表结构分别见各层
-`docs/reference/database-schema.md`，父仓库汇总见 `../../docs/database-design-audit.md`。
+L5 的状态在 YAML/JSON/JSONL 文件（`eval_suites` 也已进入 PG `eval` schema，但 L5 CLI 仍以文件为运行输入/产物）。
+L1–L4 的 PostgreSQL 表结构分别见各层 `docs/reference/database-schema.md`，父仓库汇总见 `docs/database-redesign-relational-schema.md`。

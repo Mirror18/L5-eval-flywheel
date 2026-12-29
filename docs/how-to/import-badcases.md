@@ -97,7 +97,7 @@ python -m eval_flywheel import-badcase \
 逐项确认：
 
 1. **`task`**：若 `metadata.needs_review=true`，把 `[待补充任务描述]` 占位替换为真实用户 Prompt
-   （也可从 L2 SQLite 运行记录/业务日志中找回原任务）；
+   （也可从 L2 PostgreSQL `l2` schema 运行记录/业务日志中找回原任务）；
 2. **`category`**：从 `general` 改为 `single_tool / multi_tool / safety / refusal / reasoning / citation`；
 3. **`expected_tools` / `forbidden_tools`**：按业务期望补充工具名与参数（参考 `docs/reference/suite-spec.md`）；
 4. **`expected_answer` / `must_include` / `must_not_include`**：写明可判定的期望要点；
